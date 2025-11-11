@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced To-Do App</title>
+    <style>
+        :root {
+            --primary-color: #6a11cb;
+            --primary-dark: #5a0db3;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --text-light: #666666;
+            --border-color: #e1e5eb;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --completed-color: #888888;
+            --overdue-color: #ff4757;
+            --progress-bg: #e0e0e0;
+        }
+
+        .dark-mode {
+            --primary-color: #8a2be2;
+            --primary-dark: #7a1bd2;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --text-light: #a0a0a0;
+            --border-color: #333333;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --completed-color: #666666;
+            --overdue-color: #ff6b6b;
+            --progress-bg: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-color);
+        }
+        
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: var(--text-color);
+            font-weight: 600;
+        }
+        
+        .theme-toggle {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+        }
+        
+        .progress-container {
+            margin-bottom: 20px;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: var(--text-light);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: var(--progress-bg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), #2575fc);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .input-section {
+            display: flex;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+        
+        #taskInput {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 16px;
+            outline: none;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+        
+        #taskInput:focus {
+            border-color: var(--primary-color);
+        }
+        
+        #dueDate {
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 16px;
+            outline: none;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            min-width: 160px;
+        }
+        
+        #addBtn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            white-space: nowrap;
+        }
+        
+        #addBtn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .search-section {
+            margin-bottom: 20px;
+        }
+        
+        #searchInput {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 16px;
+            outline: none;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+        
+        #searchInput:focus {
+            border-color: var(--primary-color);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .filter-section {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-btn {
+            background-color: var(--bg-color);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-color);
+        }
+        
+        .filter-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        #clearCompleted {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        #clearCompleted:hover {
+            background-color: #ff3742;
+        }
+        
+        .task-list {
+            list-style-type: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .task-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            animation: fadeIn 0.3s;
+        }
+        
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-item.overdue {
+            border-left: 4px solid var(--overdue-color);
+            background-color: rgba(255, 71, 87, 0.05);
+        }
+        
+        .task-content {
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .task-main {
+            flex: 1;
+            margin-left: 10px;
+        }
+        
+        .task-text {
+            font-size: 16px;
+            margin-bottom: 5px;
+            word-break: break-word;
+        }
+        
+        .task-text.completed {
+            text-decoration: line-through;
+            color: var(--completed-color);
+        }
+        
+        .task-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        
+        .task-due-date.overdue {
+            color: var(--overdue-color);
+            font-weight: bold;
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .checkbox.checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .edit-btn, .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 5px;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+        
+        .edit-btn {
+            color: var(--primary-color);
+        }
+        
+        .delete-btn {
+            color: #ff4757;
+        }
+        
+        .edit-btn:hover, .delete-btn:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-light);
+        }
+        
+        .empty-state.hidden {
+            display: none;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-light);
+            font-size: 14px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .edit-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--primary-color);
+            border-radius: 4px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .edit-due-date {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .save-btn, .cancel-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        
+        .save-btn {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .cancel-btn {
+            background-color: var(--border-color);
+            color: var(--text-color);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            #taskInput, #dueDate, #addBtn {
+                width: 100%;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .filter-section {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>My To-Do List</h1>
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-info">
+                <span>Task Progress</span>
+                <span id="progressText">0/0 (0%)</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+        
+        <div class="input-section">
+            <input type="text" id="taskInput" placeholder="Add a new task...">
+            <input type="date" id="dueDate">
+            <button id="addBtn">Add Task</button>
+        </div>
+        
+        <div class="search-section">
+            <input type="text" id="searchInput" placeholder="Search tasks...">
+        </div>
+        
+        <div class="controls">
+            <div class="filter-section">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="active">Active</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+                <button class="filter-btn" data-filter="overdue">Overdue</button>
+            </div>
+            <button id="clearCompleted">Clear Completed</button>
+        </div>
+        
+        <div class="empty-state" id="emptyState">
+            <p>No tasks yet. Add a task to get started!</p>
+        </div>
+        
+        <ul class="task-list" id="taskList">
+            <!-- Tasks will be added here dynamically -->
+        </ul>
+        
+        <div class="stats">
+            <span id="totalTasks">Total: 0 tasks</span>
+            <span id="completedTasks">Completed: 0</span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const taskInput = document.getElementById('taskInput');
+            const dueDateInput = document.getElementById('dueDate');
+            const addBtn = document.getElementById('addBtn');
+            const searchInput = document.getElementById('searchInput');
+            const taskList = document.getElementById('taskList');
+            const emptyState = document.getElementById('emptyState');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const totalTasksSpan = document.getElementById('totalTasks');
+            const completedTasksSpan = document.getElementById('completedTasks');
+            const clearCompletedBtn = document.getElementById('clearCompleted');
+            const themeToggle = document.getElementById('themeToggle');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            dueDateInput.min = today;
+            
+            // Current filter state
+            let currentFilter = 'all';
+            let currentSearch = '';
+            let isDarkMode = localStorage.getItem('darkMode') === 'true';
+            
+            // Load tasks from localStorage or initialize empty array
+            let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+            
+            // Initialize the app
+            function init() {
+                // Set initial theme
+                setTheme(isDarkMode);
+                
+                renderTasks();
+                updateStats();
+                updateProgressBar();
+                
+                // Event listeners
+                addBtn.addEventListener('click', addTask);
+                taskInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        addTask();
+                    }
+                });
+                
+                searchInput.addEventListener('input', function() {
+                    currentSearch = this.value.toLowerCase();
+                    renderTasks();
+                });
+                
+                filterBtns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        // Update active filter button
+                        filterBtns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        // Set current filter and re-render
+                        currentFilter = this.getAttribute('data-filter');
+                        renderTasks();
+                    });
+                });
+                
+                clearCompletedBtn.addEventListener('click', clearCompletedTasks);
+                themeToggle.addEventListener('click', toggleTheme);
+            }
+            
+            // Add a new task
+            function addTask() {
+                const taskText = taskInput.value.trim();
+                const dueDate = dueDateInput.value;
+                
+                if (taskText === '') {
+                    alert('Please enter a task!');
+                    return;
+                }
+                
+                // Create new task object
+                const newTask = {
+                    id: Date.now(),
+                    text: taskText,
+                    completed: false,
+                    dueDate: dueDate || null,
+                    timestamp: new Date().toLocaleString('en-US', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        hour12: true
+                    })
+                };
+                
+                // Add to tasks array
+                tasks.push(newTask);
+                
+                // Save to localStorage
+                saveTasks();
+                
+                // Clear inputs
+                taskInput.value = '';
+                dueDateInput.value = '';
+                
+                // Re-render tasks
+                renderTasks();
+                
+                // Update stats and progress
+                updateStats();
+                updateProgressBar();
+            }
+            
+            // Toggle task completion
+            function toggleTask(id) {
+                tasks = tasks.map(task => {
+                    if (task.id === id) {
+                        return { ...task, completed: !task.completed };
+                    }
+                    return task;
+                });
+                
+                saveTasks();
+                renderTasks();
+                updateStats();
+                updateProgressBar();
+            }
+            
+            // Delete a task
+            function deleteTask(id) {
+                tasks = tasks.filter(task => task.id !== id);
+                
+                saveTasks();
+                renderTasks();
+                updateStats();
+                updateProgressBar();
+            }
+            
+            // Edit a task
+            function editTask(id) {
+                const task = tasks.find(task => task.id === id);
+                if (!task) return;
+                
+                const taskItem = document.querySelector(`.task-item[data-id="${id}"]`);
+                const taskTextElement = taskItem.querySelector('.task-text');
+                const taskMeta = taskItem.querySelector('.task-meta');
+                const taskActions = taskItem.querySelector('.task-actions');
+                
+                // Replace text with input field
+                const editInput = document.createElement('input');
+                editInput.type = 'text';
+                editInput.className = 'edit-input';
+                editInput.value = task.text;
+                
+                taskTextElement.replaceWith(editInput);
+                
+                // Create due date input
+                const editDueDate = document.createElement('input');
+                editDueDate.type = 'date';
+                editDueDate.className = 'edit-due-date';
+                editDueDate.value = task.dueDate || '';
+                editDueDate.min = today;
+                
+                // Replace meta with due date input
+                taskMeta.innerHTML = '';
+                taskMeta.appendChild(editDueDate);
+                
+                // Create save and cancel buttons
+                const saveBtn = document.createElement('button');
+                saveBtn.className = 'save-btn';
+                saveBtn.textContent = 'Save';
+                
+                const cancelBtn = document.createElement('button');
+                cancelBtn.className = 'cancel-btn';
+                cancelBtn.textContent = 'Cancel';
+                
+                // Replace action buttons with save/cancel
+                taskActions.innerHTML = '';
+                taskActions.appendChild(saveBtn);
+                taskActions.appendChild(cancelBtn);
+                
+                // Focus on input
+                editInput.focus();
+                editInput.select();
+                
+                // Save event
+                saveBtn.addEventListener('click', function() {
+                    saveTaskEdit(id, editInput.value, editDueDate.value);
+                });
+                
+                // Cancel event
+                cancelBtn.addEventListener('click', function() {
+                    renderTasks();
+                });
+                
+                // Enter key to save
+                editInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        saveTaskEdit(id, editInput.value, editDueDate.value);
+                    }
+                });
+            }
+            
+            // Save edited task
+            function saveTaskEdit(id, newText, newDueDate) {
+                if (newText.trim() === '') {
+                    alert('Task cannot be empty!');
+                    return;
+                }
+                
+                tasks = tasks.map(task => {
+                    if (task.id === id) {
+                        return { ...task, text: newText.trim(), dueDate: newDueDate || null };
+                    }
+                    return task;
+                });
+                
+                saveTasks();
+                renderTasks();
+            }
+            
+            // Clear all completed tasks
+            function clearCompletedTasks() {
+                if (!confirm('Are you sure you want to delete all completed tasks?')) {
+                    return;
+                }
+                
+                tasks = tasks.filter(task => !task.completed);
+                
+                saveTasks();
+                renderTasks();
+                updateStats();
+                updateProgressBar();
+            }
+            
+            // Toggle theme
+            function toggleTheme() {
+                isDarkMode = !isDarkMode;
+                setTheme(isDarkMode);
+                localStorage.setItem('darkMode', isDarkMode);
+            }
+            
+            // Set theme
+            function setTheme(dark) {
+                if (dark) {
+                    document.body.classList.add('dark-mode');
+                    themeToggle.textContent = '☀️';
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    themeToggle.textContent = '🌙';
+                }
+            }
+            
+            // Update progress bar
+            function updateProgressBar() {
+                const total = tasks.length;
+                const completed = tasks.filter(task => task.completed).length;
+                const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+                
+                progressFill.style.width = `${percentage}%`;
+                progressText.textContent = `${completed}/${total} (${percentage}%)`;
+            }
+            
+            // Check if a task is overdue
+            function isOverdue(dueDate) {
+                if (!dueDate) return false;
+                return new Date(dueDate) < new Date().setHours(0, 0, 0, 0);
+            }
+            
+            // Render tasks based on current filter and search
+            function renderTasks() {
+                // Clear the task list
+                taskList.innerHTML = '';
+                
+                // Filter tasks based on current filter and search
+                let filteredTasks = tasks.filter(task => {
+                    // Apply search filter
+                    if (currentSearch && !task.text.toLowerCase().includes(currentSearch)) {
+                        return false;
+                    }
+                    
+                    // Apply status filter
+                    if (currentFilter === 'active') {
+                        return !task.completed;
+                    } else if (currentFilter === 'completed') {
+                        return task.completed;
+                    } else if (currentFilter === 'overdue') {
+                        return !task.completed && isOverdue(task.dueDate);
+                    }
+                    
+                    return true;
+                });
+                
+                // Show/hide empty state
+                if (filteredTasks.length === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                }
+                
+                // Create task elements
+                filteredTasks.forEach(task => {
+                    const taskItem = document.createElement('li');
+                    taskItem.className = 'task-item';
+                    if (isOverdue(task.dueDate) && !task.completed) {
+                        taskItem.classList.add('overdue');
+                    }
+                    taskItem.setAttribute('data-id', task.id);
+                    
+                    const dueDateText = task.dueDate ? 
+                        `Due: ${new Date(task.dueDate).toLocaleDateString('en-US', { 
+                            day: 'numeric', 
+                            month: 'short', 
+                            year: 'numeric' 
+                        })}` : 
+                        'No due date';
+                    
+                    const dueDateClass = isOverdue(task.dueDate) && !task.completed ? 'task-due-date overdue' : 'task-due-date';
+                    
+                    taskItem.innerHTML = `
+                        <div class="task-content">
+                            <div class="checkbox ${task.completed ? 'checked' : ''}" data-id="${task.id}"></div>
+                            <div class="task-main">
+                                <div class="task-text ${task.completed ? 'completed' : ''}">${task.text}</div>
+                                <div class="task-meta">
+                                    <span class="task-timestamp">Added: ${task.timestamp}</span>
+                                    <span class="${dueDateClass}">${dueDateText}</span>
+                                </div>
+                                <div class="task-actions">
+                                    <button class="edit-btn" data-id="${task.id}">✏️ Edit</button>
+                                    <button class="delete-btn" data-id="${task.id}">🗑️ Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    taskList.appendChild(taskItem);
+                });
+                
+                // Add event listeners to checkboxes and action buttons
+                document.querySelectorAll('.checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        toggleTask(id);
+                    });
+                });
+                
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        editTask(id);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        deleteTask(id);
+                    });
+                });
+            }
+            
+            // Update task statistics
+            function updateStats() {
+                const total = tasks.length;
+                const completed = tasks.filter(task => task.completed).length;
+                
+                totalTasksSpan.textContent = `Total: ${total} task${total !== 1 ? 's' : ''}`;
+                completedTasksSpan.textContent = `Completed: ${completed}`;
+                
+                // Show/hide clear completed button
+                if (completed > 0) {
+                    clearCompletedBtn.style.display = 'block';
+                } else {
+                    clearCompletedBtn.style.display = 'none';
+                }
+            }
+            
+            // Save tasks to localStorage
+            function saveTasks() {
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            }
+            
+            // Initialize the app
+            init();
+        });
+    </script>
+</body>
+</html>
